@@ -1,0 +1,52 @@
+name: Build APK (Android)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: ghcr.io/saschpe/android-ndk:34-jdk17.0.8_7-ndk25.2.9519653-cmake3.22.1
+    steps:
+      - name: Get ClassiClient source
+        uses: actions/checkout@v4
+        with:
+          repository: Hayden1204/ClassiClient
+          ref: master
+
+      - name: Install prerequisites
+        run: |
+          apt-get update
+          apt-get install -y make wget unzip
+
+      - name: Retrieve Android build tools
+        shell: bash
+        run: |
+          mkdir build-tools
+          wget -q https://github.com/ClassiCube/rpi-compiling-stuff/raw/main/build-tools.zip
+          unzip -q build-tools.zip -d build-tools
+          chmod +x build-tools/aapt build-tools/dx build-tools/zipalign
+          chmod +x build-tools/apksigner 2>/dev/null || true
+
+      - name: Create debug signing key
+        run: |
+          keytool -genkeypair -keystore debug.keystore \
+            -storepass android -keypass android -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Compile
+        shell: bash
+        run: |
+          make android EXTRA_CFLAGS="-fno-stack-protector -DCC_COMMIT_SHA=\\\"${GITHUB_SHA::9}\\\""
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClassiClient-Android
+          path: |
+            ClassiCube-signed.apk
+            ClassiCube-unsigned.apk
+          if-no-files-found: error
