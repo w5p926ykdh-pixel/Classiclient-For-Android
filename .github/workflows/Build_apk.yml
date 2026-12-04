@@ -45,8 +45,8 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ClassiClient-Android
+          name: ClassiClient
           path: |
-            ClassiCube-signed.apk
-            ClassiCube-unsigned.apk
+            ClassiClient-signed.apk
+            ClassiClient-unsigned.apk
           if-no-files-found: error
