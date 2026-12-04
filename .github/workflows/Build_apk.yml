@@ -47,6 +47,6 @@ jobs:
         with:
           name: ClassiClient
           path: |
-            ClassiClient-signed.apk
-            ClassiClient-unsigned.apk
+            ClassiCube-signed.apk
+            ClassiCube-unsigned.apk
           if-no-files-found: error
